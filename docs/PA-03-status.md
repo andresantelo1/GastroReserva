@@ -1,6 +1,6 @@
 # PA-03 GastroReserva — estado de cobertura
 
-Última revisión: **2026-10-09**. Esta matriz distingue **backend principal** de **proyecto completo**. El alcance funcional del backend está implementado y verificado; no se marca como terminada una experiencia web/móvil por existir su API.
+Última revisión: **2026-11-04**, preparación de la actualización compartida del frontend cerrado el 2026-10-28. Esta matriz distingue **backend principal**, **web administrativa/recepción** y **proyecto completo**. Backend y alcance web administrativo están implementados y verificados; la experiencia móvil de cliente/mesero sigue pendiente. No se marca como terminada una experiencia móvil por existir su API. Detalle del cierre: [10-web-admin-cierre.md](10-web-admin-cierre.md).
 
 Por decisión del usuario, **Docker, GitHub Actions, despliegue e IA se dejan para el final**. El 2026-10-09 se autorizó compartir el código actualizado de backend y frontend en el repositorio GitHub existente. Compartir código no equivale a desplegar la aplicación ni a implementar CI.
 
@@ -20,7 +20,7 @@ Por decisión del usuario, **Docker, GitHub Actions, despliegue e IA se dejan pa
 | Feedback | Implementado | Una opinión por reserva propia finalizada, puntuación 1–5, privacidad y consulta administrativa. |
 | Reportes | Implementado | Ocupación actual y reservas/no-show por rango y turno; fórmulas documentadas y probadas. |
 | Notificaciones | API de consulta implementada | Eventos de reservas propias por cursor, sin notas internas. No hay push ni experiencia móvil todavía. |
-| Integración frontend | Parcial conectada | Proyecto web separado: login mínimo, CRUD de clientes, mesas de consulta y Cliente 1:N Reserva: alta, filtros, detalle/historial, corrección limitada y cancelación. Guías 08–09 organizan hooks/componentes/filtros/páginas/modales. Guía 10 agrega dashboard básico derivado, ErrorBoundary, Vitest y preparación de build/despliegue. El resto de experiencias web/móvil y publicación sigue pendiente. |
+| Integración frontend | Web administrativa/recepción cerrada; móvil pendiente | `frontend/`: login, CRUD clientes, zonas/mesas/turnos/usuarios/carta, reservas con disponibilidad, recepción/check-in/reasignación/cierre, aperturas, supervisión de pedidos, asignación de mesero, reportes y opiniones. Crear pedidos/ítems y avanzar estados, autoservicio y notificaciones corresponden a móvil pendiente. No publicada. |
 | Guía y demostración | Disponible | README, docs/09-backend-handoff.md, recorrido-backend.http y mesas-abiertas.http. |
 
 ## Reglas y trazabilidad
@@ -38,21 +38,23 @@ Por decisión del usuario, **Docker, GitHub Actions, despliegue e IA se dejan pa
 
 | Requisito / historia | Backend | Pendiente fuera del backend |
 |---|---|---|
-| RF-01 / HU-01 | Autenticación, permisos y sesión actual verificados. | Login web mínimo conectado; gestión completa de sesión y móvil pendientes. |
-| RF-02 a RF-04 | Filtros, validación y auditoría de reservas/pedidos. | Carga/vacío/error, búsqueda y filtros combinados, paginación local de Clientes/Reservas y detalle/historial disponibles; otras interfaces pendientes. |
-| RF-05 a RF-09 / HU-02 a HU-07, HU-13 a HU-15 | Clientes, salón, turnos, reserva y check-in. | CRUD web de clientes y gestión administrativa limitada de reservas conectados (guía 07); check-in, autoservicio y resto de interfaces pendientes. |
-| RF-10 / HU-08, HU-16 | Carta/productos disponibles. | Pantallas de catálogo/carta. |
-| RF-11, RF-18 / HU-09, HU-10 | Pedido, ítems y total histórico. | Pantalla de pedido. |
-| RF-12 / HU-11, HU-12 | Atención/finalización protegida y auditada. | Experiencia operativa. |
-| RF-13 / HU-17 | Opiniones autorizadas, persistidas sin IA. | Formulario y consulta visual. |
-| RF-14, RF-20 / HU-18 | Indicadores de ocupación/no-show. | Panel web parcial: guía 10 muestra totales de clientes/reservas y estados, no consume aún los reportes de ocupación/no-show ni sus filtros. |
-| RF-15, RF-16 | Capacidad y solapamiento, con evidencia concurrente. | Mostrar resultados al usuario. |
-| RF-17 | Check-in/reasignación. | Interfaz host. |
+| RF-01 / HU-01 | Autenticación, permisos y sesión actual verificados. | Login web y usuarios conectados; sesión en memoria, no refresh token ni persistencia. Login móvil pendiente. |
+| RF-02 a RF-04 | Filtros, validación y auditoría de reservas/pedidos. | Carga/vacío/error y filtros web; páginas locales en Clientes/Reservas/catálogos; historiales y errores visibles. Móvil pendiente. |
+| RF-05 a RF-09 / HU-02 a HU-07, HU-13 a HU-15 | Clientes, salón, turnos, reserva y check-in. | Gestión administrativa/recepción web conectada. Autoservicio cliente pendiente en móvil. |
+| RF-10 / HU-08, HU-16 | Carta/productos disponibles. | Administración de productos web lista; consulta cliente/mesero pendiente en móvil. |
+| RF-11, RF-18 / HU-09, HU-10 | Pedido, ítems y total histórico. | Supervisión web e historial disponibles; toma de pedidos/ítems móvil pendiente. |
+| RF-12 / HU-11, HU-12 | Atención/finalización protegida y auditada. | Web abre/cierra visitas; estados del pedido se implementarán en móvil. |
+| RF-13 / HU-17 | Opiniones autorizadas, persistidas sin IA. | Consulta administrativa web lista; formulario cliente móvil pendiente. |
+| RF-14, RF-20 / HU-18 | Indicadores de ocupación/no-show. | Reportes web conectados con rango, fórmulas, ceros/vacío y desglose por turno. No tiempo real. |
+| RF-15, RF-16 | Capacidad y solapamiento, con evidencia concurrente. | Disponibilidad web real e invalidación de selección al cambiar parámetros. Flujo cliente móvil pendiente. |
+| RF-17 | Check-in/reasignación. | Interfaz host web disponible con motivo/historial. |
 | RF-19 | API de cambios y pedidos del responsable. | React Native del mesero; requisito completo aún parcial. |
 | HU-19 | Consulta privada de eventos disponible. | Notificaciones visibles en móvil; no se implementó push. |
 | HU-20 / RNF-13 | Aplazado, sin llamadas a proveedor. | Puerto/adaptador IA, timeout, fallback y clasificación. |
 
 ## Evidencia y alcance de las pruebas
+
+- **Cierre web 2026-10-28:** 79 Node + 57 Vitest aprobadas, lint/build correctos. Maven verify con JDK 21: 129 H2, cero fallos y BUILD SUCCESS. PostgreSQL 17 temporal con V1–V9 y 47 peticiones verificadas (`scripts/smoke-web-admin.mjs`), más recorrido real de navegador: reserva mediante disponibilidad, recepción hasta finalización, catálogo/409, pedido/precio histórico, reportes y diseño adaptable 1366×900 / 390×844. [Alcance y límites](10-web-admin-cierre.md). No se modificaron Java/SQL ni datos habituales; no se hizo push ni se inició móvil. Las evidencias de guías anteriores que siguen son históricas.
 
 - Guía 10: **79 Node + 19 Vitest/Testing Library** aprobadas, lint/build correctos y recorrido real de frontend compilado en preview contra Spring/PostgreSQL temporal. Dashboard, CRUD/FK, corrección/cancelación/historial, 409, recargas SPA y error de conexión verificados; boundary probado aisladamente. Maven verify con Java 21: **129 H2**, cero fallos y BUILD SUCCESS; sin cambios Java/SQL. Se preparó publicación, no se publicó. Guía y 50 respuestas: `C:/Users/antel/WebstormProjects/gastroreserva1/docs/guia-10.md`; matriz y límites (Network, defensa oral, viewport móvil no aplicado): `docs/evidencias/guia-10/matriz-fullstack.md` de ese frontend.
 
@@ -73,7 +75,7 @@ Por decisión del usuario, **Docker, GitHub Actions, despliegue e IA se dejan pa
 
 | Área | Estado |
 |---|---|
-| React + TypeScript web | Guías 01–10 adaptadas: CRUD clientes, gestión limitada de reservas, hooks/UI/filtros/páginas/modales, dashboard básico, ErrorBoundary y pruebas. Pendientes autoservicio, atención y demás experiencias del contrato; los indicadores básicos no completan reportes. Swagger UI no instalado; Network/defensa oral y nueva revisión visual móvil del dashboard pendientes. No equivale al 100% del proyecto. |
+| React + TypeScript web | Alcance administrativo/recepción cerrado según `10-web-admin-cierre.md`, incluidos reportes. Autoservicio y toma de pedidos se trasladan a la experiencia móvil pendiente. No se promete web completa de cliente/mesero, publicación ni gestión avanzada de sesión. Swagger UI no instalado; evidencia Network/defensa oral corresponde al estudiante. |
 | React Native + TypeScript | Aplicación pendiente. |
 | Docker / Compose | Aplazado a pedido del usuario. |
 | Repositorio compartido / GitHub Actions | Entrega conjunta del backend en raíz y React en frontend/, con INICIO-EQUIPO.md y secretos excluidos. GitHub Actions y despliegue siguen pendientes. |
@@ -82,9 +84,17 @@ Por decisión del usuario, **Docker, GitHub Actions, despliegue e IA se dejan pa
 
 ## Próximo incremento
 
-Con las diez guías adaptadas, elegir el próximo recorrido del producto sobre [09-backend-handoff.md](09-backend-handoff.md): autoservicio del cliente con disponibilidad/reserva, o atención del restaurante. Revisar también el dashboard en móvil y practicar la demostración. Despliegue/Docker/CI/IA siguen aplazados. No confundir “backend principal cerrado” o “diez guías implementadas” con “PA-03 completo”.
+Preparar Android Studio/SDK/emulador y comenzar React Native + TypeScript, siguiendo [10-web-admin-cierre.md](10-web-admin-cierre.md): primero login y recorrido del cliente con disponibilidad/reserva; luego carta, perfil, cambios/feedback y atención/pedidos del mesero. La web administrativa queda como canal del restaurante y ambas aplicaciones comparten el backend. Despliegue/Docker/CI/IA siguen aplazados. El proyecto completo aún no está terminado.
 
 ## Registro de verificación
+
+### 2026-11-04 — actualización del frontend para el grupo
+
+- Se prepara la entrega de los módulos administrativos y operativos del cierre web, sus pruebas, capturas y documentación. Se conserva backend en raíz y frontend vigente en `frontend/`. `INICIO-EQUIPO.md` ahora explica actualización, configuración inicial del salón desde la web y recorrido de estudio.
+- Verificación repetida: lint correcto, **79 pruebas Node + 57 Vitest aprobadas**, TypeScript y build Vite correctos. La primera ejecución de Vitest falló por la carpeta temporal del entorno de ejecución; se repitió con TEMP/TMP locales sólo para esa sesión y un trabajador, sin modificar la configuración del proyecto ni del sistema.
+- No se cambian Java, SQL, contratos REST ni datos de PostgreSQL; no se repiten Maven ni el recorrido PostgreSQL en esta entrega. Las evidencias del 2026-10-28 se conservan con su fecha y alcance.
+- Archivos candidatos revisados para excluir credenciales privadas, dependencias y compilados. Los tokens/contraseñas literales en las pruebas son ficticios. Se preservan el historial Git y sus advertencias previas de seguridad; no es una auditoría exhaustiva del historial.
+- El esqueleto móvil local sin terminar y los documentos generados de estudio en `output/` quedan fuera de esta actualización. Compartir código en GitHub no despliega la aplicación ni completa móvil, Docker, CI o IA.
 
 ### 2026-10-09 — preparación de entrega conjunta al grupo
 

@@ -15,7 +15,7 @@ export default function MainLayout() {
         </main>
         <footer className="app-footer">
           <span>GastroReserva · Proyecto académico PA-03</span>
-          <span>Guía 10 / Dashboard e integración final</span>
+          <span>Web de administración y recepción · Cliente y mesero: app móvil</span>
         </footer>
       </div>
     </div>

@@ -9,7 +9,7 @@
 
 La matriz operativa detallada se mantiene en [PA-03-status.md](PA-03-status.md). Este catálogo define el contrato; la matriz de estado registra su avance.
 
-Actualizado al 2026-10-08. El backend principal está implementado; “Parcial” se mantiene donde falta la experiencia web/móvil. Docker, CI e IA están aplazados por el usuario. Evidencia detallada en [09-backend-handoff.md](09-backend-handoff.md).
+Las definiciones contractuales siguientes se mantienen desde 2026-10-08; sus notas de evidencia son históricas. **Actualización de cobertura 2026-10-28:** administración de salón/turnos/carta/usuarios, recepción/check-in/reasignación, aperturas, supervisión, reportes y consulta de opiniones ya tienen web. “Parcial” sigue aplicando al proyecto completo donde falta móvil. El estado vigente por requisito está en [PA-03-status.md](PA-03-status.md) y la aceptación del cierre en [10-web-admin-cierre.md](10-web-admin-cierre.md). Docker, CI e IA siguen aplazados.
 
 ## Requisitos funcionales
 

@@ -1,0 +1,13 @@
+.form-grid > label, .ui-toolbar > label, .entity-form form > label { display: grid; gap: 8px; font-size: 13px; color: #3a4935; }
+.form-grid > label input, .form-grid > label select, .form-grid > label textarea, .ui-toolbar > label input, .ui-toolbar > label select, .entity-form form > label select { width: 100%; min-height: 42px; padding: 10px 12px; border: 1px solid #a8b59f; border-radius: 6px; background: #fffef9; color: #263324; }
+.form-grid > label textarea { min-height: 88px; resize: vertical; }
+.form-grid .admin-check { display: flex; align-items: center; gap: 10px; }
+.form-grid .admin-check input { width: 20px; min-height: 20px; }
+.entity-form > p, .entity-form > h4, .entity-form > form { margin-top: 12px; line-height: 1.65; }
+.admin-comentario { white-space: pre-wrap; overflow-wrap: anywhere; }
+.admin-opiniones { display: grid; gap: 16px; }
+.sidebar__link { padding-top: 10px; padding-bottom: 10px; }
+.feature-page > .table-responsive { margin-top: 20px; }
+.feature-page > .entity-form { margin: 20px 0; }
+.feature-page > .ui-toolbar { margin: 20px 0; }
+@media (max-width: 700px) { .form-grid > label { min-width: 0; } .ui-toolbar > label { width: 100%; } .data-table .actions-cell { min-width: 160px; } }

@@ -11,6 +11,8 @@ cd GastroReserva
 
 Backend en la raíz (`pom.xml`, `src/`, `mvnw.cmd`); frontend en `frontend/` (`package.json`, `src/`). `GastroReserva/` es documentación histórica, no la carpeta que se ejecuta.
 
+**Entrega web administrativa actualizada: 2026-11-04.** Si ya clonaste el repositorio, guardá tus cambios antes de ejecutar `git pull --ff-only` desde su raíz. Si Git informa un conflicto o ramas divergentes, consultá al grupo: no borres cambios ni uses `--force`. Después ejecutá nuevamente `npm.cmd ci` dentro de `frontend/`. Si descargaste un ZIP anterior, descargá la versión nueva en otra carpeta para conservar tu trabajo local.
+
 ## 2. Preparar los programas
 
 - JDK **21** para Spring Boot. Seleccionarlo en IntelliJ y comprobar `java -version` si se usa terminal.
@@ -72,14 +74,17 @@ Si Vite cambia a otro puerto porque 5173 está ocupado, liberar tu proceso anter
 
 La base de cada compañero empieza vacía, salvo su administrador. **No se copiaron la base, cuentas, reservas ni contraseñas del autor.** Las tablas iguales vienen de Flyway; los registros se crean en cada equipo.
 
-1. Inicio: indicadores; Clientes: crear y editar un perfil. Crear un perfil no crea una cuenta de acceso.
-2. Para reservar, preparar una zona, una mesa y un turno activos: usar `zonas.http`, `mesas.http` y `turnos.http` del backend como administrador. Usar los ids devueltos, no suponer que todos son 1.
-3. Reservas: crear con fecha futura, consultar historial, filtrar, corregir una SOLICITADA o cancelar una reserva ficticia.
-4. Cancelar es terminal; dar de baja cliente es lógico y permite reactivarlo. El backend valida capacidad, solapamiento, permisos y estado.
+1. Como ADMINISTRADOR, preparar **Zonas → Mesas → Turnos** desde el menú web. Crear una zona, una mesa con capacidad suficiente y un turno activos. Los archivos HTTP siguen disponibles como alternativa, pero ya no son necesarios para crear estos catálogos.
+2. **Clientes:** crear y editar un perfil. Crear un perfil no crea una cuenta de acceso. **Usuarios** administra cuentas y roles; **Carta y productos** administra el menú del restaurante.
+3. **Reservas → Nueva reserva:** elegir cliente, fecha futura, turno y personas; luego seleccionar una mesa de la disponibilidad real. Consultar detalle/historial, filtrar o corregir cliente/observaciones de una SOLICITADA con motivo.
+4. **Recepción:** confirmar, registrar llegada, reasignar mesa o finalizar según el estado de la reserva. **Mesas abiertas** permite atender sin reserva. No se puede cerrar una visita con un pedido pendiente.
+5. **Supervisar pedidos:** consultar consumo, precios históricos e historial; el administrador puede asignar mesero. Esta web no crea ítems ni avanza estados del pedido: esas acciones se prueban con la API mientras se desarrolla la app móvil.
+6. **Inicio / Reportes / Opiniones:** consultar resumen, ocupación y reservas por fechas; el administrador puede consultar opiniones. En una base nueva algunos listados estarán vacíos hasta registrar datos de prueba. La creación de opiniones corresponde al cliente por API, con una reserva propia finalizada.
+7. Cancelar una reserva es terminal; dar de baja un cliente es lógico y permite reactivarlo. Usar datos ficticios para estudiar: **Guardar escribe en tu base real local**, no en una simulación. El backend valida capacidad, solapamiento, permisos y estado.
 
 Para los archivos HTTP, copiar `http-client.private.env.json.example` como `http-client.private.env.json`, completar credenciales propias y seleccionar **Run with: local**. Ejecutar primero el login de `auth.http`. Para probar como cliente, registrar con `auth.http` y luego iniciar sesión con `clientes.http`. El archivo privado y `*.local.http` no se suben a Git.
 
-Guías y 50 respuestas: [frontend/docs/guia-10.md](frontend/docs/guia-10.md). Estado real: [docs/PA-03-status.md](docs/PA-03-status.md). Hay administración de clientes/reservas, consulta de mesas y dashboard; el resto de interfaces, móvil e infraestructura siguen pendientes.
+Guías y 50 respuestas: [frontend/docs/guia-10.md](frontend/docs/guia-10.md). Alcance web y evidencias: [docs/10-web-admin-cierre.md](docs/10-web-admin-cierre.md). Estado real: [docs/PA-03-status.md](docs/PA-03-status.md). Esta entrega cubre la web administrativa y recepción; la experiencia móvil de cliente/mesero, Docker, CI, despliegue e IA siguen pendientes.
 
 ## 6. Verificación
 
@@ -95,12 +100,12 @@ Frontend desde `frontend/`:
 npm.cmd run check
 ```
 
-Referencia del cierre de guía 10: 129 pruebas backend H2 y 98 frontend (79 Node + 19 Vitest), además del recorrido manual PostgreSQL. Las pruebas no usan la base habitual. `npm run build` sólo genera `dist`; para ver código mientras trabajan se usa `npm run dev`.
+Verificación frontend repetida el 2026-11-04: **136 pruebas (79 Node + 57 Vitest)** aprobadas, lint y build correctos. Si hace falta limitar trabajadores: `npm.cmd run test:run -- --maxWorkers=1`. La evidencia backend del cierre anterior es de 129 pruebas H2 y un recorrido HTTP sobre PostgreSQL temporal; no se repitió el backend en esta entrega, que no cambia Java/SQL. Las pruebas automáticas no usan la base habitual. `npm run build` sólo genera `dist`; para ver código mientras trabajan se usa `npm run dev`.
 
 ## 7. Trabajo en equipo y seguridad
 
 - No subir `node_modules`, `dist`, `target`, `.idea`, archivos privados ni credenciales. Las dependencias se reconstruyen con `npm ci` y Maven Wrapper.
 - Quien use ZIP puede descargarlo otra vez para recibir cambios; quien use Git puede actualizar con `git pull` cuando no tenga cambios locales sin guardar. No usar force push ni borrar el trabajo de otro compañero.
 - GitHub comparte el **código**, no hospeda automáticamente Spring Boot/PostgreSQL ni sincroniza las bases de las computadoras.
-- En esta computadora se conserva el frontend original de WebStorm; la carpeta `frontend/` del repositorio es la copia incluida para el grupo. Si se sigue editando el original, sincronizar sus cambios revisados antes de un futuro commit. Los compañeros pueden trabajar directamente sobre `frontend/`.
+- La carpeta **`frontend/` del repositorio es la versión vigente para todo el grupo**. La copia antigua personal de WebStorm no se sincroniza automáticamente y no contiene necesariamente los últimos módulos; abrir y trabajar sobre `frontend/`.
 - Se retiraron credenciales de los ejemplos compartidos, pero una contraseña administrativa estaba en el historial anterior. Si sigue vigente, su titular debe cambiarla desde el procedimiento autorizado de la aplicación. No se reescribió el historial ni se cambiaron contraseñas automáticamente.

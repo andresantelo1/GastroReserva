@@ -8,26 +8,28 @@
 
 ## Backlog funcional
 
+Cobertura actualizada el 2026-10-28: cierre web de administración/recepción en [10-web-admin-cierre.md](10-web-admin-cierre.md); app móvil todavía pendiente. Los criterios contractuales se conservan.
+
 | ID | Prioridad | Historia de usuario | RF/RN | Estado |
 |---|:---:|---|---|---|
 | HU-01 | P0 | Como usuario, quiero iniciar sesión para acceder únicamente a funciones permitidas por mi rol. | RF-01, RF-03 | Backend completo |
 | HU-02 | P0 | Como cliente, quiero consultar disponibilidad por fecha, turno y personas para elegir una opción válida. | RF-02, RF-15, RF-16, RN-01, RN-02 | Backend completo |
 | HU-03 | P0 | Como cliente, quiero crear una reserva para asegurar mi lugar. | RF-08, RF-15, RF-16, RN-01 a RN-03 | Backend completo |
-| HU-04 | P0 | Como administrador, quiero gestionar zonas y mesas para representar el salón. | RF-06, RN-01 | Backend completo |
-| HU-05 | P0 | Como administrador, quiero gestionar turnos y capacidad para controlar horarios. | RF-07, RN-01 | Backend completo |
-| HU-06 | P0 | Como host, quiero gestionar clientes y reservas operativas para atender llamadas o llegadas. | RF-05, RF-08 | Backend completo |
-| HU-07 | P0 | Como host, quiero realizar check-in y asignar/reasignar una mesa para iniciar la atención. | RF-09, RF-17, RN-01 a RN-03, RN-08 | Backend completo |
-| HU-08 | P0 | Como administrador, quiero gestionar la carta básica y su disponibilidad. | RF-10 | Backend completo; UI pendiente |
+| HU-04 | P0 | Como administrador, quiero gestionar zonas y mesas para representar el salón. | RF-06, RN-01 | Backend y web implementados/verificados |
+| HU-05 | P0 | Como administrador, quiero gestionar turnos y capacidad para controlar horarios. | RF-07, RN-01 | Backend y web implementados/verificados |
+| HU-06 | P0 | Como host, quiero gestionar clientes y reservas operativas para atender llamadas o llegadas. | RF-05, RF-08 | Backend y web implementados/verificados |
+| HU-07 | P0 | Como host, quiero realizar check-in y asignar/reasignar una mesa para iniciar la atención. | RF-09, RF-17, RN-01 a RN-03, RN-08 | Backend y web implementados/verificados |
+| HU-08 | P0 | Como administrador, quiero gestionar la carta básica y su disponibilidad. | RF-10 | Backend y web implementados/verificados |
 | HU-09 | P0 | Como mesero, quiero crear un pedido para una reserva sentada o mesa abierta. | RF-11, RN-04 | Backend completo; UI pendiente |
 | HU-10 | P0 | Como mesero, quiero agregar ítems y calcular el total conservando precios históricos. | RF-18, RN-05, RN-06 | Backend completo; UI pendiente |
 | HU-11 | P0 | Como mesero, quiero actualizar estados de atención desde móvil. | RF-12, RF-19 | Backend completo; UI pendiente |
 | HU-12 | P0 | Como mesero, quiero finalizar la visita para cerrar su atención. | RF-04, RN-03, RN-07 | Backend completo; UI pendiente |
 | HU-13 | P1 | Como cliente, quiero consultar mis reservas para conocer fecha, horario y estado. | RF-02, RF-08 | Backend completo |
 | HU-14 | P1 | Como cliente, quiero cancelar una reserva para liberar capacidad. | RF-08, RN-03 | Backend completo |
-| HU-15 | P1 | Como administrador, quiero consultar el historial de una reserva para conocer su trazabilidad. | RF-04, RF-08, RN-08 | Backend completo; UI pendiente |
+| HU-15 | P1 | Como administrador, quiero consultar el historial de una reserva para conocer su trazabilidad. | RF-04, RF-08, RN-08 | Backend y web implementados/verificados |
 | HU-16 | P1 | Como cliente, quiero consultar la carta disponible. | RF-10 | Backend completo; UI pendiente |
 | HU-17 | P1 | Como cliente, quiero registrar feedback después de finalizar mi visita. | RF-13, RN-07 | Backend completo; UI pendiente |
-| HU-18 | P1 | Como administrador, quiero consultar ocupación y no-show para supervisar la operación. | RF-14, RF-20 | Backend completo; UI pendiente |
+| HU-18 | P1 | Como administrador, quiero consultar ocupación y no-show para supervisar la operación. | RF-14, RF-20 | Backend y reportes web implementados/verificados |
 | HU-19 | P1 | Como cliente, quiero recibir notificaciones relevantes de mis reservas. | Experiencia móvil | API de consulta lista; experiencia móvil pendiente |
 | HU-20 | P2 | Como administrador, quiero visualizar comentarios clasificados por tema y sentimiento. | RNF-13 | IA aplazada por el usuario |
 

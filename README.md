@@ -8,7 +8,7 @@ La carpeta `GastroReserva/` contiene documentación inicial del curso, no otro b
 
 Backend incremental del proyecto integrador **GastroReserva**. El contrato completo exige Java 21, Spring Boot, PostgreSQL, React + TypeScript, React Native + TypeScript, Docker y GitHub Actions. Los entregables académicos están indexados en [`docs/README.md`](docs/README.md) y el estado de cobertura se mantiene en [`docs/PA-03-status.md`](docs/PA-03-status.md).
 
-El backend principal incluye el recorrido completo hasta pedidos, finalización y feedback. **Web/móvil, Docker, GitHub Actions e IA no se consideran terminados**. Docker, CI e IA quedan aplazados por decisión del usuario. Para integrar el frontend y probar el cierre, ver [`docs/09-backend-handoff.md`](docs/09-backend-handoff.md).
+El backend principal incluye el recorrido completo hasta pedidos, finalización y feedback. El 2026-10-28 se cierra el **alcance web de administración y recepción**, con supervisión de pedidos; ver [`docs/10-web-admin-cierre.md`](docs/10-web-admin-cierre.md). **La app móvil, Docker, GitHub Actions, publicación e IA siguen pendientes**. Crear/modificar ítems y avanzar estados de pedidos serán funciones de la app del mesero, no de esta pantalla de supervisión. Los contratos compartidos están en [`docs/09-backend-handoff.md`](docs/09-backend-handoff.md).
 
 ## Requisitos locales
 

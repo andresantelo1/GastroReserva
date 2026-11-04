@@ -1,6 +1,6 @@
 # GastroReserva — avance del frontend
 
-Fecha: 2026-10-09. Implementación incremental de guías 01–10, con las adaptaciones y pendientes académicos indicados abajo. Cierra esta secuencia didáctica, no equivale al 100% del producto ni acredita por sí sola la defensa oral del estudiante.
+Última revisión: **2026-11-04**, entrega al grupo del cierre funcional de 2026-10-28. Guías 01–10 más cierre de la web administrativa/recepción. No equivale al 100% del producto: cliente y mesero tendrán app React Native pendiente. Detalle contractual y pruebas: [cierre administrativo](../../docs/10-web-admin-cierre.md). Arranque y recorrido actualizados: [INICIO-EQUIPO.md](../../INICIO-EQUIPO.md). Se repitieron lint, 79 pruebas Node + 57 Vitest y build correctamente; no se repitió backend ni navegador en esta actualización.
 
 | Área | Estado real |
 |---|---|
@@ -8,7 +8,10 @@ Fecha: 2026-10-09. Implementación incremental de guías 01–10, con las adapta
 | Datos y tablas | GET real de clientes y reservas; sin fallback a mocks. Proyección de DTO anidado a vista plana. |
 | Clientes | CRUD para ADMINISTRADOR/HOST: listado, GET detalle, alta, edición, baja lógica confirmada, filtros por estado y reactivación. No crea una cuenta de acceso ni borra reservas. |
 | Reservas | Agenda, filtro por cliente, detalle/historial. ADMINISTRADOR/HOST crean, corrigen cliente/observaciones sólo SOLICITADA con motivo/versión y cancelan SOLICITADA/CONFIRMADA. No hay DELETE físico ni reprogramación; MESERO sólo consulta en esta web. |
-| Mesas | Consulta de mesas activas; no es un buscador de disponibilidad por fecha. |
+| Salón y usuarios | Zonas, mesas, turnos, usuarios y carta: alta, edición, baja/reactivación lógica. Contraseña separada; no se expone hash. Mesas no permiten editar ocupación a mano. |
+| Disponibilidad y recepción | Reservas consulta mesas por fecha/turno/personas. Recepción ofrece confirmación, check-in, cambio de mesa, no-show y finalización según estado; motivo y ambos extremos del cambio en historial. |
+| Atención/pedidos | Aperturas sin reserva y cierre confirmado; supervisión de pedidos con precio histórico/total/historial y asignación de mesero por administrador. La toma de pedidos y sus estados quedan para móvil. |
+| Reportes/opiniones | Ocupación real, reservas/no-show por rango y turno, fórmulas/ceros/vacío. Opiniones con filtros administrativos, sin IA. |
 | Login | POST real, JWT sólo en memoria, logout, caducidad y manejo de 401. Recargar requiere ingresar otra vez. |
 | Formularios | Validación local, loading/submitting, bloqueo de duplicados, API errors visibles, reset sólo tras éxito, tabla con id del servidor. |
 | HTTP | VITE_API_URL, fetch compartido, JSON, response.ok, 204, AbortController, timeout, errores de red/contrato y fieldErrors. |
@@ -17,22 +20,24 @@ Fecha: 2026-10-09. Implementación incremental de guías 01–10, con las adapta
 | Componentes UI / filtros | Ocho componentes genéricos, búsqueda en Clientes/Reservas, filtros combinados, páginas 5/10/20 y modales nativos con foco/Escape. Resultados derivados, tokens CSS y diseño adaptable. |
 | Dashboard | Cuatro métricas derivadas de clientes/reservas y seis estados, carga/vacío/error/reintento; sólo ADMINISTRADOR/HOST. Todas las fechas cargadas, no ocupación/no-show ni actualización en tiempo real. |
 | Resiliencia y preparación | ErrorBoundary raíz, build/preview verificado, variables públicas y plantilla SPA. Sin publicación ni HTTPS real. |
-| Verificación | Guía 10: 79 Node + 19 Vitest/Testing Library, lint/build correctos y recorrido de preview con PostgreSQL temporal. Maven verify: 129 pruebas H2 aprobadas. Sin cambios Java/SQL de este incremento. |
+| Verificación | Cierre: 79 Node + 57 Vitest, lint/build correctos; Maven verify 129 H2. PostgreSQL temporal V1–V9 y 47 HTTP verificadas, más navegador real y dos tamaños de pantalla. Sin cambios Java/SQL. |
 | Documentación del contrato | Controller/DTO y respuestas HTTP contrastados. Swagger UI no está instalado: no se marca ese punto literal verificado. |
 | Evidencias académicas | Capturas de UI y registro HTTP disponibles. Capturas de la pestaña Network y defensa oral quedan para el estudiante. |
-| Resto del proyecto | Autoservicio, check-in y otras experiencias web pendientes. Móvil pendiente. Docker/GitHub/publicación/IA aplazados. Defensa oral y capturas Network a realizar por el estudiante. |
+| Resto del proyecto | Experiencia móvil de cliente y mesero pendiente; el esqueleto móvil local no forma parte de esta entrega. Docker/CI/despliegue/IA aplazados. Esta actualización comparte el código web, no publica un sitio. Sesión web en memoria y páginas locales. |
 
 ## Trazabilidad y aceptación
 
 - RF-01 / HU-01: ingreso real y permisos visuales mínimos para consumir una API protegida. No se reemplaza la autoridad del backend ni se implementa gestión completa de sesiones.
 - RF-02 / RNF-09: listados reales con carga, vacío, error y reintento; búsqueda y filtros combinados en Clientes/Reservas; paginación local 5/10/20, límites y reinicio correctos. No se afirma paginación del servidor.
 - RF-03 / RF-05 / HU-06: CRUD de clientes con contrato explícito, validación, confirmación, 404/409 y errores conservando el formulario. Baja lógica y reactivación mantienen id, cuenta y reservas.
-- RF-06: lectura del catálogo activo de mesas; gestión de salón pendiente.
+- RF-06/07/10: administración de salón, turnos y carta conectada, con DTO/permisos/validación.
 - RF-02/RF-04/RF-08/HU-06/HU-15: alta operativa, agenda/filtro por cliente, detalle/historial, corrección de cliente y observaciones sólo SOLICITADA y cancelación; clienteId numérico, Map sin N+1, estado decidido por backend.
-- RN-01/RN-02/RN-03: Spring conserva capacidad, ausencia de solapamientos y estados. La corrección no cambia planificación; la cancelación libera capacidad y es terminal. Check-in y demás transiciones siguen sin UI. RN-08 de reasignación de mesa se conserva, no se sustituye por corrección de titular.
+- RN-01/RN-02/RN-03/RN-08: Spring conserva capacidad, solapamientos, estados y auditoría. Nueva UI de recepción con check-in/reasignación/finalización e historial completo; corrección de titular y cancelación se conservan por separado. RN-04–07: web supervisa pedidos, protege cierres y consulta opiniones; toma de pedidos y feedback de cliente pendientes en móvil.
 - RNF-08/RNF-09: arranque/configuración documentados, formularios accesibles, errores visibles y diseño adaptable conservado.
 
 ## Evidencia del incremento 10
+
+Esta sección y las guías 01–10 son evidencia histórica de 2026-10-09. Para el estado posterior usar la tabla inicial y [el cierre de 2026-10-28](../../docs/10-web-admin-cierre.md).
 
 [Guía y 50 respuestas](guia-10.md) · [Matriz F01–F12 y capturas](evidencias/guia-10/matriz-fullstack.md) · [Preparación de despliegue](despliegue.md).
 

@@ -21,4 +21,6 @@ export interface EventoReserva {
   clienteNuevoId: number | null
   observacionesAnteriores: string | null
   observacionesNuevas: string | null
+  mesaAnterior?: { id: number; numero: number } | null
+  mesaNueva?: { id: number; numero: number } | null
 }

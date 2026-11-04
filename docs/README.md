@@ -1,6 +1,6 @@
 # GastroReserva — documentación del proyecto
 
-Esta carpeta reúne los entregables académicos y técnicos del PA-03. El contenido inicial preparado para visión, glosario y backlog fue consolidado aquí y se mantiene actualizado contra el backend y las migraciones reales; última actualización funcional: 2026-10-09 (guía 10 del frontend: dashboard básico, ErrorBoundary, Vitest y preparación de build/despliegue, conservando CRUD clientes y gestión limitada de reservas; sin cambios Java/SQL en esta guía. Resto de web/móvil, publicación, Docker, CI e IA pendientes).
+Esta carpeta reúne los entregables académicos y técnicos del PA-03. Última actualización funcional: **2026-10-28**, cierre del alcance web administrativo y recepción en `frontend/`, sin cambios Java/SQL. La experiencia del cliente y del mesero será móvil; no está implementada. Publicación, Docker, CI e IA siguen aplazados.
 
 ## Entregables del Parcial 1
 
@@ -22,7 +22,8 @@ Esta carpeta reúne los entregables académicos y técnicos del PA-03. El conten
 - [PA-03-status.md](PA-03-status.md): matriz viva de cobertura real, brechas y verificaciones.
 - [README principal](../README.md): requisitos locales, configuración, arranque, pruebas y API actual.
 - [09-backend-handoff.md](09-backend-handoff.md): contratos, permisos, límites y guía para integrar el frontend.
-- Frontend separado en `C:/Users/antel/WebstormProjects/gastroreserva1`: `docs/guia-10.md` contiene adaptación, aceptación y 50 respuestas; `docs/evidencias/guia-10/matriz-fullstack.md` registra pruebas, capturas y límites; `docs/despliegue.md` prepara publicación sin afirmar que esté desplegada. Las guías anteriores se conservan como evidencia histórica.
+- [10-web-admin-cierre.md](10-web-admin-cierre.md): módulos web, aceptación, resultados de pruebas, recorrido y siguiente etapa Android/React Native.
+- Frontend vigente en [frontend/](../frontend/README.md): [guía 10](../frontend/docs/guia-10.md) contiene adaptación, aceptación y 50 respuestas; [matriz de pruebas](../frontend/docs/evidencias/guia-10/matriz-fullstack.md) registra capturas y límites; [despliegue](../frontend/docs/despliegue.md) prepara publicación sin afirmar que esté desplegada. Las guías anteriores se conservan como evidencia histórica; no es necesario acceder a la copia personal antigua de WebStorm.
 - `auth.http`, `usuarios.http`, `clientes.http`, `zonas.http`, `mesas.http`, `turnos.http`, `reservas.http`, `carta.http`, [recorrido-backend.http](../recorrido-backend.http) y [mesas-abiertas.http](../mesas-abiertas.http): ejemplos IntelliJ HTTP Client.
 - [scripts/verify-postgres.ps1](../scripts/verify-postgres.ps1): verificación aislada con PostgreSQL real.
 - `src/main/resources/db/migration`: esquema versionado mediante Flyway.

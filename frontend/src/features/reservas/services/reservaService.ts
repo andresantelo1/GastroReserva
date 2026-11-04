@@ -25,10 +25,11 @@ export function leerTurno(value: unknown): TurnoOpcion {
 }
 export function leerEvento(value: unknown): EventoReserva {
   const v = objeto(value)
+  const mesa = (value: unknown) => { if (value == null) return null; const m = objeto(value); return { id: numero(m.id), numero: numero(m.numero) } }
   return { id: numero(v.id), tipoEvento: texto(v.tipoEvento), estadoAnterior: nullableTexto(v.estadoAnterior), estadoNuevo: texto(v.estadoNuevo),
     motivo: nullableTexto(v.motivo), cambiadoPorNombre: texto(v.cambiadoPorNombre), creadoEn: texto(v.creadoEn),
     clienteAnteriorId: v.clienteAnteriorId == null ? null : numero(v.clienteAnteriorId), clienteNuevoId: v.clienteNuevoId == null ? null : numero(v.clienteNuevoId),
-    observacionesAnteriores: nullableTexto(v.observacionesAnteriores ?? null), observacionesNuevas: nullableTexto(v.observacionesNuevas ?? null) }
+    observacionesAnteriores: nullableTexto(v.observacionesAnteriores ?? null), observacionesNuevas: nullableTexto(v.observacionesNuevas ?? null), mesaAnterior: mesa(v.mesaAnterior), mesaNueva: mesa(v.mesaNueva) }
 }
 function ruta(id: number) { if (!Number.isSafeInteger(id) || id <= 0) throw new Error('Identificador de reserva inválido.'); return `/reservas/${id}` }
 export function createReservaService(request: typeof apiFetch = apiFetch) {
@@ -41,6 +42,11 @@ export function createReservaService(request: typeof apiFetch = apiFetch) {
     async historial(id: number, signal?: AbortSignal) { return lista(await request<unknown>(`${ruta(id)}/historial`, { signal }), leerEvento) },
     async mesas(signal?: AbortSignal) { return lista(await request<unknown>('/mesas?activa=true', { signal }), leerMesa) },
     async turnos(signal?: AbortSignal) { return lista(await request<unknown>('/turnos?activo=true', { signal }), leerTurno) },
+    async disponibilidad(fecha: string, turnoId: string, cantidadPersonas: string, signal?: AbortSignal) {
+      const v = objeto(await request<unknown>(`/disponibilidad?${new URLSearchParams({ fecha, turnoId, cantidadPersonas })}`, { signal }))
+      if (typeof v.capacidadDisponibleTurno !== 'number' || !Number.isSafeInteger(v.capacidadDisponibleTurno) || v.capacidadDisponibleTurno < 0) throw contratoInvalido()
+      return { capacidadDisponibleTurno: v.capacidadDisponibleTurno, mesaIds: lista(v.mesas, (m) => numero(objeto(m).id)) }
+    },
   }
 }
 export const reservaService = createReservaService()

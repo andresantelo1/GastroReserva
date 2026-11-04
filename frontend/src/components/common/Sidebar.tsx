@@ -1,14 +1,28 @@
 import { NavLink } from 'react-router'
+import { useSession } from '../../hooks/useSession'
+import type { Rol } from '../../features/auth/session'
 
-const menuItems = [
-  { to: '/', label: 'Inicio', number: '01', end: true },
-  { to: '/clientes', label: 'Clientes', number: '02' },
-  { to: '/mesas', label: 'Mesas', number: '03' },
-  { to: '/reservas', label: 'Reservas', number: '04' },
-  { to: '/acerca', label: 'Acerca', number: '05' },
+const operativos: Rol[] = ['ADMINISTRADOR', 'HOST']
+const personal: Rol[] = ['ADMINISTRADOR', 'HOST', 'MESERO']
+const menuItems: { to: string; label: string; end?: boolean; roles?: Rol[] }[] = [
+  { to: '/', label: 'Inicio', end: true },
+  { to: '/clientes', label: 'Clientes', roles: operativos },
+  { to: '/reservas', label: 'Reservas', roles: personal },
+  { to: '/recepcion', label: 'Recepción', roles: operativos },
+  { to: '/mesas-abiertas', label: 'Mesas abiertas', roles: operativos },
+  { to: '/pedidos', label: 'Supervisar pedidos', roles: operativos },
+  { to: '/zonas', label: 'Zonas', roles: personal },
+  { to: '/mesas', label: 'Mesas', roles: personal },
+  { to: '/turnos', label: 'Turnos', roles: personal },
+  { to: '/productos-menu', label: 'Carta y productos', roles: ['ADMINISTRADOR'] },
+  { to: '/usuarios', label: 'Usuarios', roles: ['ADMINISTRADOR'] },
+  { to: '/reportes', label: 'Reportes', roles: operativos },
+  { to: '/opiniones', label: 'Opiniones', roles: ['ADMINISTRADOR'] },
+  { to: '/acerca', label: 'Acerca' },
 ]
 
 export default function Sidebar() {
+  const session = useSession()
   return (
     <aside className="sidebar">
       <div className="sidebar__brand">
@@ -17,7 +31,7 @@ export default function Sidebar() {
       </div>
       <p className="sidebar__label">ESPACIO DE TRABAJO</p>
       <nav className="sidebar__nav" aria-label="Navegación principal">
-        {menuItems.map((item) => (
+        {menuItems.filter((item) => !item.roles || session && item.roles.includes(session.usuario.rol)).map((item, index) => (
           <NavLink
             key={item.to}
             to={item.to}
@@ -26,7 +40,7 @@ export default function Sidebar() {
               `sidebar__link${isActive ? ' sidebar__link--active' : ''}`
             }
           >
-            <span className="sidebar__number" aria-hidden="true">{item.number}</span>
+            <span className="sidebar__number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
             {item.label}
           </NavLink>
         ))}

@@ -1,4 +1,6 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react'
+import { useCallback, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useApiQuery } from '../../../hooks/useApiQuery'
+import QueryState from '../../../components/common/QueryState'
 import FormField from '../../../components/common/FormField'
 import { useSubmission } from '../../../hooks/useSubmission'
 import { reservaService } from '../services/reservaService'
@@ -10,18 +12,22 @@ export default function ReservaForm({ clientes, mesas, turnos, onCreated, onBusy
   const [formData, setFormData] = useState<ReservaFormData>(initialReservaForm), [errors, setErrors] = useState<ReservaFormErrors>({}), [mensaje, setMensaje] = useState('')
   const { busy, error, setError, run } = useSubmission(onBusyChange)
   const activos = clientes.filter((c) => c.activo)
-  const mesasActivas = mesas.filter((m) => m.activa && m.zona.activa)
+  const parametrosValidos = /^\d{4}-\d{2}-\d{2}$/.test(formData.fecha) && Number(formData.turnoId) > 0 && Number.isSafeInteger(Number(formData.cantidadPersonas)) && Number(formData.cantidadPersonas) > 0
+  const loadAvailability = useCallback((signal: AbortSignal) => reservaService.disponibilidad(formData.fecha, formData.turnoId, formData.cantidadPersonas, signal), [formData.fecha, formData.turnoId, formData.cantidadPersonas])
+  const disponibilidad = useApiQuery(parametrosValidos ? loadAvailability : null, null)
+  const mesasActivas = mesas.filter((m) => m.activa && m.zona.activa && disponibilidad.data?.mesaIds.includes(m.id))
   const turnosActivos = turnos.filter((t) => t.activo)
-  const sinOpciones = !activos.length || !mesasActivas.length || !turnosActivos.length
+  const sinOpciones = !activos.length || !mesas.length || !turnosActivos.length
   const change = (event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = event.currentTarget
     if (!Object.hasOwn(initialReservaForm, name)) return
-    setFormData((prev) => ({ ...prev, [name]: value })); setMensaje('')
+    setFormData((prev) => ({ ...prev, [name]: value, ...(['fecha', 'turnoId', 'cantidadPersonas'].includes(name) ? { mesaId: '' } : {}) })); setMensaje('')
     setErrors((prev) => { const next = { ...prev }; delete next[name as keyof ReservaFormData]; return next })
   }
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (busy) return
+    if (!disponibilidad.data || disponibilidad.loading || disponibilidad.error || !disponibilidad.data.mesaIds.includes(Number(formData.mesaId))) return setError('Consultá la disponibilidad y seleccioná una mesa ofrecida para estos datos.')
     setMensaje(''); setError('')
     const validation = validarReserva(formData, { clientes, mesas, turnos }); setErrors(validation)
     if (Object.keys(validation).length) return
@@ -33,7 +39,9 @@ export default function ReservaForm({ clientes, mesas, turnos, onCreated, onBusy
   const a11y = (key: keyof ReservaFormData) => ({ 'aria-invalid': Boolean(errors[key]), 'aria-describedby': errors[key] ? `reserva-${key}-error` : undefined })
   const limpiar = () => { setFormData(initialReservaForm); setErrors({}); setError(''); setMensaje('') }
   return <form id="reserva-form" className="entity-form" aria-labelledby="reserva-form-title" onSubmit={submit} noValidate aria-busy={busy}>
-    <div className="form-intro"><p className="page-heading__eyebrow">Guía 07 / Reserva operativa</p><h3 id="reserva-form-title">Nueva reserva</h3><p>Elegís el cliente por su nombre, pero se envía su identificador numérico. Spring Boot comprueba actividad, capacidad y solapamientos. Una mesa en esta lista no garantiza disponibilidad.</p></div>
+    <div className="form-intro"><p className="page-heading__eyebrow">Reserva operativa</p><h3 id="reserva-form-title">Nueva reserva</h3><p>Elegí cliente, fecha, turno y personas para consultar mesas disponibles. Spring Boot vuelve a validar al guardar: otra persona podría reservar mientras completás el formulario.</p></div>
+    <QueryState {...disponibilidad} onRetry={disponibilidad.reload} label="disponibilidad" />
+    {disponibilidad.data && <p role="status">Capacidad restante del turno: {disponibilidad.data.capacidadDisponibleTurno} personas. {mesasActivas.length ? `${mesasActivas.length} mesas ofrecidas.` : 'No hay mesas disponibles para estos datos.'}</p>}
     {sinOpciones && <p className="form-error-summary" role="alert">Faltan clientes, mesas o turnos activos. Creá los catálogos necesarios y actualizá las opciones.</p>}
     <fieldset className="form-fields" disabled={busy}><legend className="sr-only">Datos de la reserva</legend><div className="form-grid">
       <FormField id="reserva-clienteId" label="Cliente" error={errors.clienteId}><select id="reserva-clienteId" name="clienteId" value={formData.clienteId} onChange={change} required {...a11y('clienteId')}><option value="">Seleccioná un cliente</option>{activos.map((c) => <option key={c.id} value={c.id}>{c.nombre} · {c.email}</option>)}</select></FormField>
