@@ -44,6 +44,11 @@ http-client.env.json
 /tmp/
 node_modules/
 coverage/
+archivos-dev/
+.vitest/
+*.apk
+*.aab
+/output/*.log
 
 ### Local Maven repository (sandbox/CI overrides) ###
 .mvn-local/

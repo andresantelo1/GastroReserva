@@ -1,14 +1,37 @@
 # GastroReserva (PA-03)
 
+## Entrega para el grupo: código y APK
+
+- **Código:** backend en la raíz (`src/`, `pom.xml`), web administrativa en `frontend/` y app Android React Native en `mobile/`.
+- **[Descargar APK GastroReserva Wi-Fi 1.1.1](https://github.com/andresantelo1/GastroReserva/releases/download/v1.1.1-wifi/GastroReserva-WiFi-1.1.1.apk)**. [Release y huella de verificación](https://github.com/andresantelo1/GastroReserva/releases/tag/v1.1.1-wifi).
+- **[Instalar y ejecutar en otra computadora](INICIO-EQUIPO.md)**. Abrir `frontend/` del repositorio en WebStorm, no una copia antigua externa.
+- [Resumen de entrega y límites](docs/11-entrega-github.md). Descargar el ZIP del código **no incluye el APK**: se descarga por el enlace anterior.
+
+**APK para celular por Wi-Fi local, 2026-12-06:** [descarga, instalación y evidencia](mobile/docs/wifi-local.md). Versión 1.1.1/código 3 generada y verificada; el usuario confirmó que pudo solicitar una reserva desde su teléfono. Usa `192.168.0.143:8080/api`, no `10.0.2.2`. Sólo prueba HTTP en red de confianza; mantener PC/backend encendidos. No se certifican todos los recorridos físicos ni se publica el servidor en Internet.
+
+Las actualizaciones fechadas siguientes conservan la evidencia y los pendientes de cada etapa; para el estado actual usar la entrega enlazada arriba.
+
+**Vigente, 2026-12-06 — cliente y mesero móvil:** registro, reserva propia/cancelación, carta, perfil, opiniones y avisos; atención/pedidos/ítems/estados/finalización para MESERO. Inicio por rol, prácticas aparte. **437 Jest + 36 Vitest móvil, 145 pruebas backend, 136 web y 67 solicitudes con adaptadores móviles reales sobre PostgreSQL temporal aprobadas.** [Alcance, prueba conjunta y límites](mobile/docs/cliente-mesero-2026-12-06.md). **APK 1.1.0 compilado, firma/configuración verificadas e instalado como actualización en Pixel 8**; recorrido nativo autenticado y despliegue externo no certificados aún. Las actualizaciones siguientes son históricas.
+
+**Actualización móvil, guías 13–15 (2026-12-06):** cámara/galería y adjuntos privados de reserva, pruebas Vitest y APK/AAB configurados. Backend ampliado con V11 y `POST /api/reservas/{id}/foto`; JPEG/PNG de hasta 4 MiB, sólo ADMINISTRADOR/HOST. No cambia estados ni historial de reservas. Ver [entrega móvil](mobile/ENTREGA_FINAL.md) y [matriz QA](mobile/CONTROL_QA.md). **APK generado en Expo e instalado en Pixel 8; firma/configuración, arranque sin Metro y diagnóstico HTTP 200 verificados. Recorrido autenticado pendiente, sin publicación en tiendas.** Sólo se envió a Expo el paquete móvil revisado; [registro y SHA-256](mobile/docs/build-apk-2026-12-06.md). Los conteos siguientes conservan el cierre histórico de cada guía.
+
+Fotos: `FOTOS_DIRECTORIO` configura el directorio privado (predeterminado `archivos-dev/`, ignorado por Git). Reiniciar Spring aplica V11 sin borrar datos. Respaldar PostgreSQL y la carpeta conjuntamente; no usar almacenamiento efímero para despliegue. Lista privada: `GET /api/reservas/{id}/fotos`; contenido privado: `GET /api/reservas/{id}/fotos/{uuid}` con Bearer. El móvil final cliente/mesero sigue pendiente; cerrar el laboratorio no equivale a cerrar todo el MVP.
+
+**Actualización móvil, guía 12 (2026-12-06):** [SQLite y sincronización manual](mobile/docs/guia-12.md): copia de clientes por cuenta/servidor, edición pendiente y PUT con versión. Backend ampliado con Flyway V10 y `/api/clientes/{id}/sincronizar`; contrato online previo compatible. 357 pruebas móviles, 136 backend en H2 y PostgreSQL, 136 web y 71 solicitudes temporales aprobadas; tipos y bundle Android correctos. La matriz distingue evidencia automática de recorrido nativo y sus pendientes. La guía 11 siguiente conserva su cierre histórico.
+
+**Actualización móvil, guía 11 (2026-11-27):** [login y sesión segura](mobile/docs/guia-11.md) con SecureStore, restauración validada por `/auth/me`, expiración y logout con borrado. 305 pruebas móviles, 129 backend, 79 Node + 57 Vitest web y 101 solicitudes API temporales correctas. Tipos/builds correctos. Android: recuperación tras recarga, clientes reales y cierre persistente comprobados. Sin cambios Java/SQL/web ni datos habituales. El alcance final cliente/mesero y las escrituras completas del CRUD en recorrido nativo siguen pendientes.
+
 ## Para descargar y probar en grupo
 
-Este repositorio reúne **backend + frontend**: Spring Boot permanece en la raíz y React está en [`frontend/`](frontend/README.md). Empezar por **[INICIO-EQUIPO.md](INICIO-EQUIPO.md)** para instalar dependencias, configurar la base propia e ingresar. El código no incluye los datos ni las contraseñas de la computadora del autor. Descargar el repositorio no publica la aplicación en Internet.
+Este repositorio reúne **backend + frontend + app móvil cliente/mesero y sus prácticas**: Spring Boot permanece en la raíz, React está en [`frontend/`](frontend/README.md) y React Native/Expo está en [`mobile/`](mobile/README.md). Empezar por **[INICIO-EQUIPO.md](INICIO-EQUIPO.md)** para instalar dependencias, configurar la base propia e ingresar. La entrega actual no incluye la base de datos ni credenciales locales; el aviso sobre una credencial en el historial antiguo se conserva en la sección de seguridad de esa guía. Descargar el repositorio no publica la aplicación en Internet.
+
+El incremento previo de [guía 10](mobile/docs/guia-10.md) agregó reservas persistidas, filtro por cliente, corrección versionada e historial y cancelación sin borrado. Sigue separado de la práctica en memoria. No sustituye la experiencia móvil final cliente/mesero. Desde V10, Cliente tiene versión y el endpoint de sincronización la exige; el PUT online clásico sigue sin exigirla.
 
 La carpeta `GastroReserva/` contiene documentación inicial del curso, no otro backend. Las rutas personales citadas en evidencias históricas describen dónde se verificó el proyecto; cada compañero debe usar su propia carpeta de descarga.
 
 Backend incremental del proyecto integrador **GastroReserva**. El contrato completo exige Java 21, Spring Boot, PostgreSQL, React + TypeScript, React Native + TypeScript, Docker y GitHub Actions. Los entregables académicos están indexados en [`docs/README.md`](docs/README.md) y el estado de cobertura se mantiene en [`docs/PA-03-status.md`](docs/PA-03-status.md).
 
-El backend principal incluye el recorrido completo hasta pedidos, finalización y feedback. El 2026-10-28 se cierra el **alcance web de administración y recepción**, con supervisión de pedidos; ver [`docs/10-web-admin-cierre.md`](docs/10-web-admin-cierre.md). **La app móvil, Docker, GitHub Actions, publicación e IA siguen pendientes**. Crear/modificar ítems y avanzar estados de pedidos serán funciones de la app del mesero, no de esta pantalla de supervisión. Los contratos compartidos están en [`docs/09-backend-handoff.md`](docs/09-backend-handoff.md).
+El backend principal incluye el recorrido completo hasta pedidos, finalización y feedback. El 2026-10-28 se cierra el **alcance web de administración y recepción**, con supervisión de pedidos; ver [`docs/10-web-admin-cierre.md`](docs/10-web-admin-cierre.md). El 2026-11-27 se agrega la **demo móvil local de clientes/reservas**, sin API, con navegación Expo Router, 61 pruebas y exportación Android. En el Pixel 8 se verificaron listas, fichas, regreso, vacíos, errores y Fast Refresh; ver [`mobile/docs/guia-03.md`](mobile/docs/guia-03.md). **La experiencia móvil final, Docker, GitHub Actions, despliegue e IA siguen pendientes**. Crear/modificar ítems y avanzar estados de pedidos serán funciones de la app del mesero, no de esta pantalla de supervisión. Los contratos compartidos están en [`docs/09-backend-handoff.md`](docs/09-backend-handoff.md).
 
 ## Requisitos locales
 

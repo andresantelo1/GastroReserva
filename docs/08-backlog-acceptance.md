@@ -1,5 +1,7 @@
 # GastroReserva — backlog priorizado y criterios de aceptación
 
+**Incremento vigente 2026-12-06:** HU-01/02/03/09/10/11/12/13/14/16/17/19 cuentan con pantallas móviles y contratos conectados. Éxito/error cubiertos con 437+36 pruebas móviles y 67 solicitudes reales de adaptadores sobre PostgreSQL temporal; sin cambios RN. [Criterios, flujo conjunto y límites nativos](../mobile/docs/cliente-mesero-2026-12-06.md). Las tablas siguientes conservan el seguimiento previo; no se marca publicación ni recorrido táctil integral como completados.
+
 ## Prioridades
 
 - **P0:** imprescindible para demostrar el MVP y su flujo crítico.
@@ -7,6 +9,8 @@
 - **P2:** complementario y no bloquea la operación esencial.
 
 ## Backlog funcional
+
+Incremento guía móvil 12 (2026-12-06), HU-01/HU-06/BT-06: copia de clientes y pendientes por cuenta, versión obligatoria para sincronizar y preservación de conflictos. Aceptación: guardar no llama HTTP; sólo éxito confirmado retira la cola; error/409 no pierde intención; no se inventa una versión ni se reserva offline. Evidencia y limitaciones Android en [guía 12](../mobile/docs/guia-12.md); no se declara completa la experiencia final cliente/mesero.
 
 Cobertura actualizada el 2026-10-28: cierre web de administración/recepción en [10-web-admin-cierre.md](10-web-admin-cierre.md); app móvil todavía pendiente. Los criterios contractuales se conservan.
 
@@ -36,6 +40,8 @@ Cobertura actualizada el 2026-10-28: cierre web de administración/recepción en
 ## Criterios de aceptación por historia
 
 ### HU-01 — Autenticación y permisos
+
+Avance móvil guía 11 (2026-11-27): acceso ADMINISTRADOR/HOST, SecureStore sin contraseña, restauración confirmada con `/auth/me`, expiración y cierre. 305 pruebas móviles, tipos/bundle, 101 peticiones API de regresión/seguridad y recorrido Android de recuperación/cierre correctos. Refuerza BT-06; no completa las experiencias finales cliente/mesero ni P08/versionado de Cliente. [Evidencia](../mobile/docs/guia-11.md).
 
 - Dado un usuario activo y contraseña correcta, cuando inicia sesión, entonces recibe un JWT y contexto sin hash.
 - Dado un usuario inexistente, inactivo o contraseña incorrecta, entonces recibe el mismo error `401` sin revelar el motivo específico.
@@ -145,7 +151,7 @@ Cobertura actualizada el 2026-10-28: cierre web de administración/recepción en
 | BT-03 | P0 | Dockerizar backend/PostgreSQL. | `docker compose up` inicia servicios y aplica migraciones. | Aplazado a petición del usuario |
 | BT-04 | P0 | Entregar colección de API. | Colección Postman/Bruno/Insomnia ejecuta autenticación y tres casos de uso con errores. | Pendiente |
 | BT-05 | P0 | Crear shell React + TypeScript. | Compila, autentica y presenta 1–2 pantallas conectadas con carga/error/vacío. | Proyecto separado existente; integración no verificada aquí |
-| BT-06 | P0 | Crear shell React Native + TypeScript. | Compila, navega y consume o simula un contrato API. | Pendiente; Node/npm ya disponibles |
+| BT-06 | P0 | Crear shell React Native + TypeScript. | Compila, navega y consume o simula un contrato API. | Guías 01–11 al 2026-11-27: Expo Router, práctica local, diagnóstico, clientes/reservas persistidos y sesión SecureStore. 305 pruebas, tipos/bundle y 101 peticiones aisladas correctas. Consultas/filtro/historial, formulario y recuperación/logout comprobados en Android; escrituras nativas completas, P08/versionado Cliente y experiencia contextual pendientes. Ver mobile/docs/guia-11.md. |
 | BT-07 | P1 | Crear GitHub Actions. | Backend y futuros clientes se verifican en CI. | Aplazado a petición del usuario |
 
 ## Evidencia de cierre backend — 2026-10-08
@@ -160,6 +166,8 @@ Cobertura actualizada el 2026-10-28: cierre web de administración/recepción en
 - La definición de terminado de la historia completa sigue exigiendo web/móvil cuando corresponde; se cierra sólo su componente backend.
 
 ## Definición de terminado
+
+Incremento académico guías móviles 13–15 (2026-12-06): adjuntos de reserva sin modificar RN-01–RN-08, pruebas de dominio y preparación de APK/AAB. Criterios: seleccionar ID real, permiso sólo a demanda, envío explícito con Bearer, contenido/tamaño validados en servidor, FK y archivo privados, casos negativos, separación de entornos y verificador reproducible. Código y automatización disponibles; la [matriz QA móvil](../mobile/CONTROL_QA.md) identifica el recorrido nativo pendiente. Build remoto/instalación del APK diferidos porque el usuario no tiene cuenta Expo. No se marca el móvil final ni BT-03/BT-07 como terminados.
 
 Una historia sólo se considera terminada cuando:
 

@@ -1,5 +1,11 @@
 # Backend principal — cierre e integración frontend
 
+## Ampliación académica móvil — fotos de reserva, V11 (2026-12-06)
+
+Sólo ADMINISTRADOR/HOST (también validados en servicio): `POST /api/reservas/{id}/foto`, multipart con parte `foto`, Bearer y boundary generado por el cliente. 201 + Location; DTO `{id,reservaId,filename,contentType,size,creadoEn,url}`. `GET /api/reservas/{id}/fotos` lista metadatos; `GET /api/reservas/{id}/fotos/{uuid}` devuelve bytes con `Cache-Control: no-store`, sin acceso anónimo. No usar una URL pública ni pasar token en query.
+
+JPEG/PNG reales, hasta 4 MiB (4194304 bytes), hasta 16 millones de píxeles y 8192 por lado. Se ignora el nombre original, se recodifica sin EXIF y se guarda bajo UUID. Formato/campo inválido 400, demasiado grande 413, sin login 401, rol ajeno 403, relación ausente 404. FK reserva/autor en `fotos_reservas`; imagen en `FOTOS_DIRECTORIO` (default `archivos-dev`). No cambia reserva ni su auditoría de estados. No hay POST offline ni garantía de deduplicación tras timeout. Copia local académica: faltan cuotas, retención, antivirus y almacenamiento compartido para producción. Respaldar DB y archivos conjuntamente. El resto del documento mantiene su fecha histórica.
+
 Fecha: 2026-10-08. Alcance: RF-01 a RF-18 y soporte API de RF-19/RF-20, RN-01 a RN-08. No significa que esté terminado todo el proyecto académico: faltan las experiencias web/móvil y se aplazan Docker, GitHub Actions e IA.
 
 ## Cómo probarlo en IntelliJ

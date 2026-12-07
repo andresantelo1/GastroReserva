@@ -4,7 +4,7 @@ Esta carpeta forma parte del repositorio compartido GastroReserva. Para instalar
 
 Frontend web separado del backend Spring Boot. Guías 01–10 adaptadas: estructura, rutas, tablas, formularios y **conexión HTTP real**, con CRUD de clientes y relación Cliente 1:N Reserva. La guía 08 organiza estado/efectos y hooks; la 09 agrega búsqueda, filtros, páginas y modales; la 10 incorpora dashboard, recuperación de errores de render, Vitest y preparación de build/despliegue.
 
-**Cierre administrativo 2026-10-28:** se agregaron zonas, mesas, turnos, usuarios, carta/productos, recepción completa, mesas sin reserva, supervisión de pedidos, reportes y opiniones. Ver [alcance y pruebas](../docs/10-web-admin-cierre.md). La experiencia cliente y la toma de pedidos del mesero quedan para React Native; no existe aún una app Android. La carpeta original de WebStorm no se sincroniza automáticamente: abrir esta carpeta `frontend/` para ver los cambios nuevos.
+**Web administrativa vigente:** zonas, mesas, turnos, usuarios, carta/productos, recepción completa, mesas sin reserva, supervisión de pedidos, reportes y opiniones. Ver [alcance y pruebas](../docs/10-web-admin-cierre.md). Desde 2026-12-06, la experiencia cliente y la toma de pedidos del mesero están implementadas en [mobile/](../mobile/README.md), con APK de prueba Wi-Fi. La carpeta original de WebStorm no se sincroniza automáticamente: abrir esta carpeta `frontend/` para ver los cambios nuevos.
 
 ## Probarlo
 

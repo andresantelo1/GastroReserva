@@ -1,0 +1,57 @@
+// Ejecutar sólo mediante verify-mobile-clientes.ps1, que crea y apaga su propia base.
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+const base = process.env.SMOKE_API_URL;
+const url = new URL(base);
+assert(url.hostname === '127.0.0.1' && url.protocol === 'http:' && url.pathname === '/api' && Number(url.port) >= 1024 && url.port !== '8080');
+assert.equal(process.env.SMOKE_DISPOSABLE, 'YES');
+assert.match(process.env.DB_URL ?? '', /\/gastro_mobile_test$/);
+let count = 0;
+async function request(path, token, method = 'GET', body, status = 200) {
+  const r = await fetch(base + path, { method, headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(15000) });
+  const data = r.status === 204 ? null : await r.json();
+  assert.equal(r.status, status, `${method} ${path}: ${data?.message ?? 'estado inesperado'}`);
+  count++; return data;
+}
+const login = async (email, password) => (await request('/auth/login', null, 'POST', { email, password })).accessToken;
+const admin = await login(process.env.ADMIN_EMAIL, process.env.ADMIN_PASSWORD);
+await request('/clientes', null, 'GET', undefined, 401);
+assert.deepEqual(await request('/clientes', admin), []);
+await request('/auth/login', null, 'POST', { email: process.env.ADMIN_EMAIL, password: 'incorrecta' }, 401);
+const fields = { nombre: 'Rosa de Prueba', email: 'rosa@ejemplo.test', telefono: '' };
+const rosa = await request('/clientes', admin, 'POST', fields, 201);
+assert(Number.isSafeInteger(rosa.id)); assert.equal(rosa.activo, true); assert.equal(rosa.usuarioId, null);
+assert.equal(rosa.version, 0, 'V10 agrega la versión inicial del cliente');
+await request('/clientes', admin, 'POST', fields, 409);
+await request('/clientes', admin, 'POST', { ...fields, email: 'incorrecto' }, 400);
+await request('/clientes/999999', admin, 'GET', undefined, 404);
+await request('/clientes-ruta-incorrecta', admin, 'POST', fields, 404);
+const edited = await request(`/clientes/${rosa.id}`, admin, 'PUT', { ...fields, nombre: 'Rosa actualizada', activo: true });
+assert.equal(edited.nombre, 'Rosa actualizada');
+const freshSession = await login(process.env.ADMIN_EMAIL, process.env.ADMIN_PASSWORD);
+assert.equal((await request(`/clientes/${rosa.id}`, freshSession)).nombre, 'Rosa actualizada');
+await request(`/clientes/${rosa.id}`, admin, 'DELETE', undefined, 204);
+assert.equal((await request(`/clientes/${rosa.id}`, admin)).activo, false);
+assert((await request('/clientes', admin)).some(c => c.id === rosa.id), 'La baja no es borrado físico');
+await request(`/clientes/${rosa.id}`, admin, 'PUT', { ...fields, activo: true });
+const password = randomUUID() + 'aA1!';
+await request('/usuarios', admin, 'POST', { nombre: 'Recepción QA', email: 'host@ejemplo.test', password, rol: 'HOST' }, 201);
+const host = await login('host@ejemplo.test', password);
+assert((await request('/clientes', host)).some(c => c.id === rosa.id));
+await request('/auth/register', null, 'POST', { nombre: 'Cliente QA', email: 'cliente@ejemplo.test', password }, 201);
+const client = await login('cliente@ejemplo.test', password);
+await request('/clientes', client, 'GET', undefined, 403);
+const profile = await request('/clientes/me', client);
+const zona = await request('/zonas', admin, 'POST', { nombre: 'Temporal' }, 201);
+const mesa = await request('/mesas', admin, 'POST', { numero: 1, capacidad: 4, zonaId: zona.id }, 201);
+const turno = await request('/turnos', admin, 'POST', { nombre: 'Almuerzo', horaInicio: '12:00:00', horaFin: '15:30:00', capacidadMaxima: 40 }, 201);
+await request('/reservas/operativas', host, 'POST', { clienteId: 999999, fecha: '2030-12-20', mesaId: mesa.id, turnoId: turno.id, cantidadPersonas: 2 }, 404);
+const reserva = await request('/reservas', client, 'POST', { fecha: '2030-12-20', mesaId: mesa.id, turnoId: turno.id, cantidadPersonas: 2 }, 201);
+const before = await request(`/reservas/${reserva.id}/historial`, host);
+await request(`/clientes/${profile.id}`, host, 'DELETE', undefined, 204);
+assert.equal((await request(`/clientes/${profile.id}`, host)).activo, false);
+assert.equal((await request(`/reservas/${reserva.id}`, host)).cliente.id, profile.id);
+assert.deepEqual(await request(`/reservas/${reserva.id}/historial`, host), before);
+await request('/auth/me', client); // La cuenta sigue existiendo.
+await request('/reservas/operativas', host, 'POST', { clienteId: profile.id, fecha: '2030-12-21', mesaId: mesa.id, turnoId: turno.id, cantidadPersonas: 2 }, 422);
+console.log(JSON.stringify({ result: 'PASS', requests: count, database: 'temporal', optimisticLockCliente: 'V10: disponible en PUT /clientes/{id}/sincronizar' }));

@@ -1,0 +1,28 @@
+{
+  "cli": { "version": ">= 12.0.0", "appVersionSource": "local" },
+  "build": {
+    "preview": {
+      "distribution": "internal",
+      "environment": "preview",
+      "env": { "APP_BUILD_TARGET": "preview" },
+      "android": { "buildType": "apk" }
+    },
+    "preview-emulator": {
+      "distribution": "internal",
+      "environment": "preview",
+      "env": { "APP_BUILD_TARGET": "emulator", "EXPO_PUBLIC_API_URL": "http://10.0.2.2:8080/api" },
+      "android": { "buildType": "apk" }
+    },
+    "preview-lan": {
+      "distribution": "internal",
+      "environment": "preview",
+      "env": { "APP_BUILD_TARGET": "lan", "EXPO_PUBLIC_API_URL": "http://192.168.0.143:8080/api" },
+      "android": { "buildType": "apk" }
+    },
+    "production": {
+      "environment": "production",
+      "env": { "APP_BUILD_TARGET": "production" },
+      "android": { "buildType": "app-bundle" }
+    }
+  }
+}

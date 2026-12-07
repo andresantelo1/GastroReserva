@@ -14,6 +14,23 @@ class MigrationUpgradeIntegrationTest {
     @Autowired DataSource dataSource;
 
     @Test
+    void actualizaV9AV10SinPerderClienteExistente() {
+        String schema = "gastro_v10_" + UUID.randomUUID().toString().replace("-", "");
+        JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+        jdbc.execute("create schema " + schema);
+        try {
+            Flyway.configure().dataSource(dataSource).schemas(schema).defaultSchema(schema).target("9").load().migrate();
+            jdbc.execute("insert into " + schema + ".clientes(id,nombre,email,telefono,activo) values (1,'Previo','previo@example.test','70000000',false)");
+            var previo = jdbc.queryForMap("select id,nombre,email,telefono,activo,creado_en,actualizado_en from " + schema + ".clientes where id=1");
+            Flyway actual = Flyway.configure().dataSource(dataSource).schemas(schema).defaultSchema(schema).load();
+            actual.migrate();
+            assertThat(actual.validateWithResult().validationSuccessful).isTrue();
+            assertThat(jdbc.queryForMap("select id,nombre,email,telefono,activo,creado_en,actualizado_en from " + schema + ".clientes where id=1")).isEqualTo(previo);
+            assertThat(jdbc.queryForObject("select version from " + schema + ".clientes where id=1", Long.class)).isZero();
+        } finally { jdbc.execute("drop schema " + schema + " cascade"); }
+    }
+
+    @Test
     void actualizaV8AV9ConservandoReservaEHistorialPrevio() {
         String schema = "gastro_v9_" + UUID.randomUUID().toString().replace("-", "");
         JdbcTemplate jdbc = new JdbcTemplate(dataSource);
@@ -32,7 +49,7 @@ class MigrationUpgradeIntegrationTest {
             Flyway actual = Flyway.configure().dataSource(dataSource).schemas(schema).defaultSchema(schema).load();
             actual.migrate();
             assertThat(actual.validateWithResult().validationSuccessful).isTrue();
-            assertThat(actual.info().current().getVersion().getVersion()).isEqualTo("9");
+            assertThat(actual.info().current().getVersion().getVersion()).isEqualTo("11");
             assertThat(jdbc.queryForMap("select id,reserva_id,estado_nuevo,motivo,tipo_evento,mesa_nueva_id,creado_en from " + p + "historial_reservas where id=1")).isEqualTo(previo);
             assertThat(jdbc.queryForObject("select cliente_id from " + p + "reservas where id=1", Long.class)).isEqualTo(1L);
             assertThat(jdbc.queryForObject("select cliente_anterior_id from " + p + "historial_reservas where id=1", Long.class)).isNull();
@@ -54,7 +71,7 @@ class MigrationUpgradeIntegrationTest {
                     "Zona previa", "Debe conservarse", true);
             Flyway actual = Flyway.configure().dataSource(dataSource).schemas(schema).defaultSchema(schema).load();
             actual.migrate();
-            assertThat(actual.info().current().getVersion().getVersion()).isEqualTo("9");
+            assertThat(actual.info().current().getVersion().getVersion()).isEqualTo("11");
             assertThat(actual.info().pending()).isEmpty();
             assertThat(actual.validateWithResult().validationSuccessful).isTrue();
             assertThat(jdbc.queryForObject("select descripcion from " + schema + ".zonas where nombre = 'Zona previa'", String.class))

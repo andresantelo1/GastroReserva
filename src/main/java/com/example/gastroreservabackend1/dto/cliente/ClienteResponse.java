@@ -10,6 +10,7 @@ public record ClienteResponse(
         boolean activo,
         Long usuarioId,
         Instant creadoEn,
-        Instant actualizadoEn
+        Instant actualizadoEn,
+        Long version
 ) {
 }

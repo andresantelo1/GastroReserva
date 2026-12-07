@@ -1,5 +1,7 @@
 # GastroReserva — catálogo trazable de requisitos
 
+**Vigente 2026-12-06:** cliente y mesero móviles implementados: RF-01/02/03/05/08/10/11/12/13/15/16/18/19 y RNF-10 avanzan con flujos propios/permisos. 437+36 tests móvil, 145 backend, 136 web y 67 solicitudes reales sobre PostgreSQL aislado. Ver [aceptación y límites](../mobile/docs/cliente-mesero-2026-12-06.md). Referencias siguientes a UI móvil pendiente corresponden a etapas anteriores; validación táctil del APK/publicación se comprueban por separado.
+
 ## Convenciones
 
 - **Completo:** implementado y verificado en el alcance indicado.
@@ -12,6 +14,12 @@ La matriz operativa detallada se mantiene en [PA-03-status.md](PA-03-status.md).
 Las definiciones contractuales siguientes se mantienen desde 2026-10-08; sus notas de evidencia son históricas. **Actualización de cobertura 2026-10-28:** administración de salón/turnos/carta/usuarios, recepción/check-in/reasignación, aperturas, supervisión, reportes y consulta de opiniones ya tienen web. “Parcial” sigue aplicando al proyecto completo donde falta móvil. El estado vigente por requisito está en [PA-03-status.md](PA-03-status.md) y la aceptación del cierre en [10-web-admin-cierre.md](10-web-admin-cierre.md). Docker, CI e IA siguen aplazados.
 
 ## Requisitos funcionales
+
+Incremento móvil 13–15 (2026-12-06): práctica complementaria de fotos vinculadas a reservas (RF-01/03/08, RNF-02/03/04/06/07), Flyway V11; calidad con Jest/Vitest y preparación APK/AAB. No modifica reglas RN-01–RN-08 ni añade alcance comercial de imágenes. EAS e instalación autónoma pendientes por decisión del usuario. Ver [entrega y evidencia](../mobile/ENTREGA_FINAL.md).
+
+Incremento móvil 12 (2026-12-06): RF-01/02/03/05, HU-01/06 y RNF-03/07/10: copia SQLite separada por identidad/API, cola de cambios y sincronización con versión de Cliente (V10). 357 tests móviles, 136 backend H2/PostgreSQL, 136 web y 71 peticiones aisladas. RN-01–08 sin cambios; no reservas/altas offline. No completa móvil final ni garantiza detección de formularios antiguos en el PUT online clásico. [Aceptación y límites](../mobile/docs/guia-12.md).
+
+Incremento móvil 11 (2026-11-27): RF-01/HU-01/RNF-03 avanza con SecureStore, identidad vigente, guardia y logout; 305 pruebas móviles y evidencia Android de recuperación/cierre. Se repitieron 129 pruebas backend, 136 web y 101 peticiones temporales. RF-01 y RNF-10 siguen parciales para el proyecto completo: faltan las experiencias móviles finales cliente/mesero. [Aceptación y límites](../mobile/docs/guia-11.md).
 
 | ID | Requisito | Actores | Reglas relacionadas | Evidencia o criterio verificable | Estado |
 |---|---|---|---|---|---|
@@ -49,7 +57,7 @@ Las definiciones contractuales siguientes se mantienen desde 2026-10-08; sus not
 | RNF-07 | Calidad verificable. | Pruebas de éxito y error para operaciones críticas, ejecutables sin base local. | Suite de servicios, HTTP, JWT, CORS, migraciones y concurrencia; resultados en PA-03-status.md. | Completo en alcance backend principal |
 | RNF-08 | Arranque configurable. | README reproducible y credenciales fuera del repositorio. | README y `.env.example`; arranque real verificado. | Completo, backend actual |
 | RNF-09 | Experiencia web usable. | Carga, error, vacío, confirmaciones destructivas, validación y navegación consistente. | Proyecto React separado existente; experiencias finales no implementadas/verificadas aquí. | Parcial |
-| RNF-10 | Experiencia móvil diferenciada. | Navegación móvil y al menos un flujo transaccional contextual, no copia reducida del sitio. | Aplicación móvil ausente. | Ausente |
+| RNF-10 | Experiencia móvil diferenciada. | Navegación móvil y al menos un flujo transaccional contextual, no copia reducida del sitio. | 2026-11-27: guías 01–11, práctica local, diagnóstico, clientes/reservas reales y SecureStore. 305 pruebas, tipos/bundle y 101 peticiones temporales correctos. Consultas/filtro/historial, formularios y recuperación/cierre de sesión comprobados en Android; escrituras nativas completas y P08/versión Cliente pendientes. No equivale a autoservicio cliente/atención mesero. | Parcial como base técnica; criterio contextual final pendiente |
 | RNF-11 | Contenedores. | Backend y PostgreSQL arrancan de forma reproducible con Docker Compose. | Aplazado a petición del usuario; sin cambios Docker en este cierre. | Pendiente |
 | RNF-12 | Integración continua. | GitHub Actions compila y ejecuta pruebas en cada cambio relevante. | Aplazado a petición del usuario; no se creó workflow ni se publicó el incremento. | Pendiente |
 | RNF-13 | IA no bloqueante. | Puerto desacoplado, timeout, registro de error y fallback; la operación esencial funciona sin proveedor. | Sin proveedor ni llamadas externas; feedback funciona sin IA; integración aplazada. | Pendiente |

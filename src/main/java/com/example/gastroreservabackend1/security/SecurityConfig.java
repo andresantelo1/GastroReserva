@@ -63,6 +63,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/clientes/me", "/api/clientes/me/**").hasRole("CLIENTE")
                         .requestMatchers("/api/clientes/**").hasAnyRole("ADMINISTRADOR", "HOST")
                         .requestMatchers("/api/disponibilidad/**").authenticated()
+                        .requestMatchers("/api/reservas/*/foto", "/api/reservas/*/fotos", "/api/reservas/*/fotos/**")
+                        .hasAnyRole("ADMINISTRADOR", "HOST")
                         .requestMatchers(HttpMethod.GET, "/api/reservas/mias").hasRole("CLIENTE")
                         .requestMatchers(HttpMethod.POST, "/api/reservas").hasRole("CLIENTE")
                         .requestMatchers(HttpMethod.PATCH, "/api/reservas/*/cancelar").hasRole("CLIENTE")

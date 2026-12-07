@@ -1,0 +1,64 @@
+// Sólo verify-mobile-clientes.ps1 -Scenario offline: API y PostgreSQL desechables.
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+const base = process.env.SMOKE_API_URL;
+const url = new URL(base);
+assert(url.hostname === '127.0.0.1' && url.protocol === 'http:' && url.pathname === '/api' && Number(url.port) >= 1024 && url.port !== '8080');
+assert.equal(process.env.SMOKE_DISPOSABLE, 'YES');
+assert.match(process.env.DB_URL ?? '', /\/gastro_mobile_test$/);
+let count = 0;
+async function request(path, token, method = 'GET', body, status = 200) {
+  const r = await fetch(base + path, { method, headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(15000) });
+  const data = r.status === 204 ? null : await r.json(); count++;
+  if (status !== null) assert.equal(r.status, status, `${method} ${path}: ${data?.message ?? 'estado inesperado'}`);
+  return status === null ? { status: r.status, data } : data;
+}
+const login = async (email, password) => (await request('/auth/login', null, 'POST', { email, password })).accessToken;
+const admin = await login(process.env.ADMIN_EMAIL, process.env.ADMIN_PASSWORD);
+const original = { nombre: 'Cliente SQLite QA', email: 'offline@ejemplo.test', telefono: '', activo: true };
+const cliente = await request('/clientes', admin, 'POST', original, 201);
+assert.equal(cliente.version, 0);
+const ruta = `/clientes/${cliente.id}`;
+const sync = ruta + '/sincronizar';
+await request(sync, null, 'PUT', { ...original, version: 0 }, 401);
+await request(sync, admin, 'PUT', original, 400);
+await request(sync, admin, 'PUT', { ...original, version: -1 }, 400);
+await request('/clientes/999999/sincronizar', admin, 'PUT', { ...original, version: 0 }, 404);
+const uno = await request(sync, admin, 'PUT', { ...original, nombre: 'Primer pendiente', version: 0 });
+assert.equal(uno.version, 1);
+assert.equal((await request(ruta, admin)).nombre, 'Primer pendiente');
+const dos = await request(ruta, admin, 'PUT', { ...original, nombre: 'Cambio desde web' });
+assert.equal(dos.version, 2);
+const conflicto = await request(sync, admin, 'PUT', { ...original, nombre: 'NO sobrescribir', version: 1 }, 409);
+assert.equal(conflicto.code, 'CONCURRENT_MODIFICATION');
+assert.equal((await request(ruta, admin)).nombre, 'Cambio desde web');
+await request('/clientes', admin, 'POST', { ...original, email: 'ocupado@ejemplo.test' }, 201);
+await request(sync, admin, 'PUT', { ...original, email: 'ocupado@ejemplo.test', version: 2 }, 409);
+assert.equal((await request(ruta, admin)).version, 2);
+const tres = await request(sync, admin, 'PUT', { ...original, nombre: "O'Hara'; DROP TABLE clientes; --", version: 2 });
+assert.equal(tres.version, 3);
+assert.equal((await request(ruta, admin)).nombre, tres.nombre);
+const race = await Promise.all(['Equipo A', 'Equipo B'].map(nombre => request(sync, admin, 'PUT', { ...original, nombre, version: 3 }, null)));
+assert.deepEqual(race.map(r => r.status).sort(), [200, 409]);
+assert.equal((await request(ruta, admin)).version, 4);
+const password = randomUUID() + 'aA1!';
+for (const rol of ['HOST', 'MESERO']) {
+  const email = rol.toLowerCase() + '@ejemplo.test';
+  await request('/usuarios', admin, 'POST', { nombre: rol + ' QA', email, password, rol }, 201);
+  const token = await login(email, password);
+  await request(sync, token, 'PUT', { ...original, nombre: 'Recepción actualizó', version: 4 }, rol === 'HOST' ? 200 : 403);
+}
+await request('/auth/register', null, 'POST', { nombre: 'Perfil QA', email: 'perfil@ejemplo.test', password }, 201);
+const client = await login('perfil@ejemplo.test', password);
+await request(sync, client, 'PUT', { ...original, version: 5 }, 403);
+const perfil = await request('/clientes/me', client);
+const propio = await request('/clientes/me', client, 'PUT', { nombre: 'Nombre propio cambiado', telefono: '70000000' });
+assert.equal(propio.version, perfil.version + 1);
+await request(`/clientes/${perfil.id}/sincronizar`, admin, 'PUT', { nombre: perfil.nombre, email: perfil.email, telefono: '', activo: true, version: perfil.version }, 409);
+const antesBaja = await request(ruta, admin);
+await request(ruta, admin, 'DELETE', undefined, 204);
+const baja = await request(ruta, admin);
+assert.equal(baja.version, antesBaja.version + 1); assert.equal(baja.activo, false);
+await request(sync, admin, 'PUT', { ...original, version: antesBaja.version }, 409);
+assert.equal((await request(ruta, admin)).activo, false);
+console.log(JSON.stringify({ result: 'PASS', requests: count, database: 'temporal', concurrentRequests: '200/409', migration: 'V10', note: 'HTTP real; no sustituye el recorrido SQLite en Android' }));

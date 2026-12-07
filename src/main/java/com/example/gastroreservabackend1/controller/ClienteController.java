@@ -3,6 +3,7 @@ package com.example.gastroreservabackend1.controller;
 import com.example.gastroreservabackend1.dto.cliente.ClienteCreateRequest;
 import com.example.gastroreservabackend1.dto.cliente.ClienteResponse;
 import com.example.gastroreservabackend1.dto.cliente.ClienteUpdateRequest;
+import com.example.gastroreservabackend1.dto.cliente.ClienteSyncRequest;
 import com.example.gastroreservabackend1.dto.cliente.MiClienteCreateRequest;
 import com.example.gastroreservabackend1.dto.cliente.MiClienteUpdateRequest;
 import com.example.gastroreservabackend1.service.ClienteService;
@@ -84,5 +85,12 @@ public class ClienteController {
             @PathVariable @Positive(message = "El id debe ser mayor que cero") Long id) {
         clienteService.desactivar(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/{id}/sincronizar")
+    public ClienteResponse sincronizarCliente(
+            @PathVariable @Positive Long id,
+            @Valid @RequestBody ClienteSyncRequest request) {
+        return clienteService.sincronizar(id, request);
     }
 }

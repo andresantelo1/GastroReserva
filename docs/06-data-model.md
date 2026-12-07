@@ -50,6 +50,7 @@ erDiagram
         string email UK
         string telefono
         boolean activo
+        bigint version
     }
     ZONA {
         bigint id PK
@@ -147,7 +148,7 @@ erDiagram
 
 `ProductoMenu` se migró en V6; apertura, pedido, ítem e historial de pedido en V7; feedback en V8. `EstadoPedido` es un enum Java almacenado como VARCHAR con CHECK, no una tabla. El pedido tiene exactamente un origen (reserva o apertura); su mesa se deriva de ese origen y su total se calcula desde los ítems, sin duplicar esos datos. Puede estar inicialmente vacío. No incluye facturación.
 
-## DER lógico implementado — Flyway V1 a V9
+## DER lógico implementado — Flyway V1 a V10
 
 ```mermaid
 erDiagram
@@ -193,6 +194,7 @@ erDiagram
         varchar telefono
         boolean activo
         bigint usuario_id FK_UK
+        bigint version
         timestamptz creado_en
         timestamptz actualizado_en
     }
@@ -291,10 +293,13 @@ erDiagram
 | telefono | VARCHAR(30) | Sí | Contacto opcional. |
 | activo | BOOLEAN | No | Habilita nuevas operaciones del cliente. |
 | usuario_id | BIGINT | Sí | FK única a `usuarios`; sólo existe si tiene cuenta vinculada. |
+| version | BIGINT | No | V10: valor inicial 0, CHECK no negativo, `@Version` para concurrencia; requerido al sincronizar una copia offline. |
 | creado_en | TIMESTAMPTZ | No | Auditoría de creación. |
 | actualizado_en | TIMESTAMPTZ | No | Auditoría de actualización. |
 
 Índice: `(activo, nombre)` para búsquedas de recepción.
+
+V10 agrega `version` sin recrear clientes ni reescribir migraciones previas. No es PK ni FK. El PUT `/api/clientes/{id}/sincronizar` compara la versión descargada y devuelve 409 si quedó antigua; Hibernate también controla escrituras concurrentes. El PUT clásico se mantiene compatible sin versión en su petición.
 
 ### `zonas`
 
@@ -460,7 +465,21 @@ Es append-only por API: no hay endpoint para editar/borrar eventos. Los cambios 
 
 ## Notas de integridad
 
-- Hay 13 tablas de dominio más `flyway_schema_history`, que es infraestructura, no una entidad del restaurante.
+### `fotos_reservas` — V11, laboratorio móvil de adjuntos privados
+
+| Columna | Tipo | Restricción / significado |
+|---|---|---|
+| id | VARCHAR(36) | PK UUID generado por servidor |
+| reserva_id | BIGINT | FK obligatoria reservas(id), sin borrado en cascada |
+| creado_por_usuario_id | BIGINT | FK obligatoria usuarios(id), autor vigente |
+| filename | VARCHAR(40) | Único, UUID + extensión generada; nunca nombre/ruta aportada |
+| content_type | VARCHAR(20) | CHECK image/jpeg o image/png |
+| size | BIGINT | CHECK 1–4194304, tamaño de imagen recodificada |
+| creado_en | TIMESTAMPTZ | Fecha de subida |
+
+Reserva 1:N FotoReserva y Usuario 1:N FotoReserva. Índice `(reserva_id, creado_en)`; sin nuevas columnas en Reserva ni cambios de su estado, versión o historial. Los bytes se guardan fuera de la base en `FOTOS_DIRECTORIO`; respaldar ambos componentes. API de consulta/lectura privada con Bearer ADMINISTRADOR/HOST. No es una galería pública ni almacenamiento productivo distribuido.
+
+- Hay 14 tablas de dominio/laboratorio más `flyway_schema_history`, que es infraestructura, no una entidad del restaurante.
 - No existen tablas de facturas, pagos ni contabilidad.
 - Reportes son agregados; no tienen tabla propia. La consulta de notificaciones reutiliza el historial de reservas y sólo devuelve eventos del cliente.
 - Las restricciones únicas protegen identidades, origen de pedido y feedback; permisos y transiciones corresponden al backend.

@@ -27,6 +27,16 @@ import java.util.Map;
 @RestControllerAdvice
 public class ApiExceptionHandler {
 
+    @ExceptionHandler({InvalidPhotoException.class, org.springframework.web.multipart.support.MissingServletRequestPartException.class})
+    public ResponseEntity<ApiError> handlePhoto(Exception exception, HttpServletRequest request) {
+        return response(HttpStatus.BAD_REQUEST, "INVALID_PHOTO", "Enviá el campo foto con una imagen JPEG/PNG válida de hasta 4 MiB y 16 megapíxeles", request, Map.of());
+    }
+
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiError> handlePhotoSize(Exception exception, HttpServletRequest request) {
+        return response(HttpStatus.PAYLOAD_TOO_LARGE, "PHOTO_TOO_LARGE", "La imagen supera el límite de carga de 4 MiB", request, Map.of());
+    }
+
     private static final Logger LOGGER = LoggerFactory.getLogger(ApiExceptionHandler.class);
 
     @ExceptionHandler(AccessDeniedException.class)

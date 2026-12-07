@@ -3,6 +3,7 @@ package com.example.gastroreservabackend1.service;
 import com.example.gastroreservabackend1.dto.cliente.ClienteCreateRequest;
 import com.example.gastroreservabackend1.dto.cliente.ClienteResponse;
 import com.example.gastroreservabackend1.dto.cliente.ClienteUpdateRequest;
+import com.example.gastroreservabackend1.dto.cliente.ClienteSyncRequest;
 import com.example.gastroreservabackend1.dto.cliente.MiClienteCreateRequest;
 import com.example.gastroreservabackend1.dto.cliente.MiClienteUpdateRequest;
 import com.example.gastroreservabackend1.exception.BusinessRuleException;
@@ -14,6 +15,7 @@ import com.example.gastroreservabackend1.model.Usuario;
 import com.example.gastroreservabackend1.repository.ClienteRepository;
 import com.example.gastroreservabackend1.repository.UsuarioRepository;
 import org.springframework.data.domain.Sort;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -75,20 +77,35 @@ public class ClienteService {
         cliente.setEmail(email);
         cliente.setTelefono(normalizarTelefono(request.telefono()));
         cliente.setActivo(true);
-        return toResponse(clienteRepository.save(cliente));
+        return toResponse(clienteRepository.saveAndFlush(cliente));
     }
 
     @Transactional
     public ClienteResponse actualizar(Long id, ClienteUpdateRequest request) {
         Cliente cliente = requireCliente(id);
+        return aplicarCambios(cliente, request);
+    }
+
+    @Transactional
+    public ClienteResponse sincronizar(Long id, ClienteSyncRequest request) {
+        Cliente cliente = requireCliente(id);
+        if (request.version() == null || !request.version().equals(cliente.getVersion())) {
+            throw new OptimisticLockingFailureException("La copia del cliente está desactualizada");
+        }
+        return aplicarCambios(cliente, request.datos());
+    }
+
+    private ClienteResponse aplicarCambios(Cliente cliente, ClienteUpdateRequest request) {
         String email = normalizarEmail(request.email());
-        validarEmailDisponible(email, id);
+        validarEmailDisponible(email, cliente.getId());
 
         cliente.setNombre(request.nombre().trim());
         cliente.setEmail(email);
         cliente.setTelefono(normalizarTelefono(request.telefono()));
         cliente.setActivo(request.activo());
         sincronizarUsuarioVinculado(cliente);
+        // La respuesta debe contener la versión realmente confirmada por Hibernate.
+        clienteRepository.flush();
         return toResponse(cliente);
     }
 
@@ -117,6 +134,7 @@ public class ClienteService {
         cliente.setNombre(request.nombre().trim());
         cliente.setTelefono(normalizarTelefono(request.telefono()));
         cliente.getUsuario().setNombre(cliente.getNombre());
+        clienteRepository.flush();
         return toResponse(cliente);
     }
 
@@ -140,7 +158,7 @@ public class ClienteService {
             cliente.setTelefono(normalizarTelefono(telefono));
         }
         cliente.setUsuario(usuario);
-        return toResponse(clienteRepository.save(cliente));
+        return toResponse(clienteRepository.saveAndFlush(cliente));
     }
 
     private void sincronizarUsuarioVinculado(Cliente cliente) {
@@ -190,7 +208,8 @@ public class ClienteService {
                 cliente.isActivo(),
                 usuarioId,
                 cliente.getCreadoEn(),
-                cliente.getActualizadoEn()
+                cliente.getActualizadoEn(),
+                cliente.getVersion()
         );
     }
 

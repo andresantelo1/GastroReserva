@@ -1,4 +1,8 @@
 spring:
+  servlet:
+    multipart:
+      max-file-size: 4MB
+      max-request-size: 5MB
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/gastroreserva}
     username: ${DB_USERNAME:postgres}
@@ -20,6 +24,8 @@ server:
   port: ${SERVER_PORT:8080}
 
 app:
+  fotos:
+    directorio: ${FOTOS_DIRECTORIO:archivos-dev}
   restaurant:
     time-zone: ${RESTAURANT_TIME_ZONE:America/La_Paz}
   cors:
