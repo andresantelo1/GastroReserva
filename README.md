@@ -1,5 +1,9 @@
 # GastroReserva (PA-03)
 
+**Preparación Render, 2026-12-08:** `Dockerfile` del backend Java 21, contexto
+limitado por `.dockerignore` y soporte de `PORT`. [Configuración y pendientes](docs/12-render-backend.md).
+Preparar estos archivos no publica el servicio ni cambia la APK Wi-Fi.
+
 ## Entrega para el grupo: código y APK
 
 - **Código:** backend en la raíz (`src/`, `pom.xml`), web administrativa en `frontend/` y app Android React Native en `mobile/`.
@@ -62,6 +66,7 @@ La aplicación lee estas variables de entorno:
 | `DB_PASSWORD` | Sí | — |
 | `DB_URL` | No | `jdbc:postgresql://localhost:5432/gastroreserva` |
 | `DB_USERNAME` | No | `postgres` |
+| `PORT` | No | Puerto asignado por Render; sin definir usa 8080 o SERVER_PORT |
 | `SERVER_PORT` | No | `8080` |
 | `JPA_SHOW_SQL` | No | `false` |
 | `JWT_SECRET` | Sí | —; mínimo 32 caracteres aleatorios |

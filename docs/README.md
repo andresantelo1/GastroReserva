@@ -1,5 +1,8 @@
 # GastroReserva — documentación del proyecto
 
+**Preparación Render, 2026-12-08:** [Dockerfile Java 21, variables y límites](12-render-backend.md).
+Sólo preparación local; imagen Docker, publicación y conexión remota pendientes.
+
 **Entrega para el grupo, 2026-12-06:** [código, APK, verificaciones y límites](11-entrega-github.md). Backend en raíz, web en `frontend/`, móvil en `mobile/`; APK distribuido como archivo de Release, no dentro del historial Git. Las notas anteriores de guías se conservan como evidencia histórica.
 
 **Teléfono físico por Wi-Fi local:** [APK 1.1.1, descarga, red y pruebas](../mobile/docs/wifi-local.md). El usuario confirmó salud y solicitud de reserva desde su teléfono. APK terminado y firma/manifiesto/bundle/URL verificados; el recorrido físico integral sigue sin certificarse. No se modificó el firewall ni se publicó el servidor.

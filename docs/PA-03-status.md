@@ -1,5 +1,22 @@
 # PA-03 GastroReserva — estado de cobertura
 
+## Preparación del backend para Render — 2026-12-08
+
+- Dockerfile multietapa Java 21, JRE con usuario sin privilegios, `.dockerignore`
+  de lista permitida y compatibilidad con `PORT`, sin perder configuración local.
+- RNF-01/03/07/08 y avance parcial BT-03/RNF-11. Sin cambios de RF, RN-01–RN-08,
+  permisos ni migraciones; no se toca PostgreSQL habitual ni se modifica la APK.
+- Cinco pruebas nuevas de configuración para puerto local, Render, precedencia
+  y error. Maven verify con JDK 21: **150 pruebas H2, cero fallos/errores/omitidas,
+  BUILD SUCCESS** y JAR generado. El primer intento se detuvo por un canal de
+  Mockito bloqueado en el entorno restringido; repetición completa correcta con
+  permisos normales. No se repitieron PostgreSQL, web ni móvil.
+- No se encontró Docker instalado para construir/probar la imagen. Sin push,
+  despliegue, credenciales nuevas, Compose ni CI. No se marca BT-03 completo.
+- [Configuración manual, aceptación y límites](12-render-backend.md): quedan
+  pendientes variables privadas, imagen/arranque remoto, fotos persistentes,
+  conexión web y nueva APK HTTPS. El contexto anterior conserva su evidencia.
+
 ## Entrega para GitHub y grupo — 2026-12-06
 
 - Se reúnen backend V1–V11, frontend administrativo vigente, app React Native cliente/mesero, prácticas, pruebas, documentación y los tres PDF de estudio existentes. APK Wi-Fi 1.1.1/código 3 como adjunto de Release `v1.1.1-wifi`; no se agrega el binario al historial Git.
